@@ -15,9 +15,6 @@ export function ToolView({
   onModeSwitch,
   onToolsHelp,
   onToolRun,
-  onAnswerFocus,
-  onEmptyAnswer,
-  onAnswer,
   planning,
   planningDraft,
   planningHistory,
@@ -30,9 +27,6 @@ export function ToolView({
   onModeSwitch?: (anchor: HTMLElement) => void;
   onToolsHelp?: (persistent: boolean) => void;
   onToolRun?: () => void;
-  onAnswerFocus?: (anchor: HTMLElement) => void;
-  onEmptyAnswer?: (anchor: HTMLElement) => void;
-  onAnswer?: (text: string) => void;
   planning?: Scenario["planning"];
   planningDraft?: string;
   planningHistory?: string[];
@@ -84,9 +78,6 @@ export function ToolView({
         onViewRangeFocus={onViewRangeFocus}
         onModeSwitch={onModeSwitch}
         onToolRun={onToolRun}
-        onAnswerFocus={onAnswerFocus}
-        onEmptyAnswer={onEmptyAnswer}
-        onAnswer={onAnswer}
       />
     </div>
   );

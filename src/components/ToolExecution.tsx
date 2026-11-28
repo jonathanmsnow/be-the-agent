@@ -170,9 +170,6 @@ export function ToolExecution({
   onViewRangeFocus,
   onModeSwitch,
   onToolRun,
-  onAnswerFocus,
-  onEmptyAnswer,
-  onAnswer,
 }: {
   tool: ToolDef | undefined;
   dispatch: Dispatch<ToolAction>;
@@ -182,18 +179,13 @@ export function ToolExecution({
   onViewRangeFocus?: (anchor: HTMLElement) => void;
   onModeSwitch?: (anchor: HTMLElement) => void;
   onToolRun?: () => void;
-  onAnswerFocus?: (anchor: HTMLElement) => void;
-  onEmptyAnswer?: (anchor: HTMLElement) => void;
-  onAnswer?: (text: string) => void;
 }) {
   const [mode, setMode] = useState<RequestMode>("form");
   const [formValues, setFormValues] = useState<FormValues>(() =>
     emptyValues(schemaFor(tool)),
   );
   const [requestError, setRequestError] = useState("");
-  const [answer, setAnswer] = useState("");
   const lastButtonClickRef = useRef(0);
-  const answerInputRef = useRef<HTMLInputElement>(null);
   const selectedSchema = schemaFor(tool);
 
   if (!tool) return null;
@@ -362,40 +354,6 @@ export function ToolExecution({
         </button>
       </form>
 
-      <form
-        className="answer-section"
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (buttonClickIsDebounced()) return;
-          if (!answer.trim()) {
-            if (answerInputRef.current) onEmptyAnswer?.(answerInputRef.current);
-            return;
-          }
-          dispatch({ type: ActionType.ANSWER, text: answer });
-          onAnswer?.(answer);
-        }}
-      >
-        <label className="request-label" htmlFor="answer-input">
-          Respond to user
-        </label>
-        <input
-          ref={answerInputRef}
-          disabled={disabled}
-          id="answer-input"
-          className="composer-input"
-          onFocus={(event) => onAnswerFocus?.(event.currentTarget)}
-          value={answer}
-          onChange={(event) => setAnswer(event.target.value)}
-          placeholder="write your response"
-        />
-        <button
-          type="submit"
-          disabled={disabled}
-          className="action-button"
-        >
-          Send response
-        </button>
-      </form>
     </>
   );
 }

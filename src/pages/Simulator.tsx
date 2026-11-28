@@ -19,6 +19,7 @@ import {
 } from "../components/helpTipState";
 import { ContextIndicator } from "../components/ContextTracker";
 import { ToolView } from "../components/ToolView";
+import { AnswerComposer } from "../components/AnswerComposer";
 import { SummaryPrompt } from "../components/SummaryPrompt";
 import { ResourceExperience } from "../components/ResourceExperience";
 import {
@@ -301,7 +302,7 @@ export function Simulator({
 
   const scrollToOriginalRequest = () => {
     const request = document.getElementById("original-user-request");
-    const chatPane = document.querySelector<HTMLElement>(".chat-pane");
+    const chatPane = document.querySelector<HTMLElement>(".context-log");
     if (!request || !chatPane) return;
     chatPane.scrollTo({
       top: Math.max(0, request.offsetTop - chatPane.clientHeight / 2),
@@ -495,8 +496,6 @@ export function Simulator({
           onToolsHelp={(persistent) => openTip("tools", undefined, persistent)}
           onViewRangeFocus={(anchor) => showTip("view-range", anchor)}
           onModeSwitch={(anchor) => showTip("request-mode", anchor)}
-          onAnswerFocus={(anchor) => showTip("answer-required", anchor)}
-          onEmptyAnswer={(anchor) => openTip("answer-required", anchor, true)}
           planning={scenarioData.planning}
           planningDraft={planningDraft}
           planningHistory={planningHistory}
@@ -504,7 +503,6 @@ export function Simulator({
             setPlanningDraft(draft);
             setPlanningHistory(history);
           }}
-          onAnswer={remindOriginalRequestAfterWrongAnswer}
           onToolRun={() => {
             markToolRun();
             showLatestResultTip();
@@ -576,7 +574,8 @@ export function Simulator({
           )}
         </div>
 
-        <div className="log">
+        <div className="context-log">
+          <div className="log">
           {state.log.map((e, i) => (
             <LogEntry
               key={i}
@@ -586,8 +585,16 @@ export function Simulator({
             />
           ))}
           {compactionRequired && <SummaryPrompt dispatch={dispatch} />}
-          <div ref={bottomRef} />
+            <div ref={bottomRef} />
+          </div>
         </div>
+        <AnswerComposer
+          dispatch={dispatch}
+          disabled={compactionRequired}
+          onAnswerFocus={(anchor) => showTip("answer-required", anchor)}
+          onEmptyAnswer={(anchor) => openTip("answer-required", anchor, true)}
+          onAnswer={remindOriginalRequestAfterWrongAnswer}
+        />
       </div>
       {state.completed && !completionDismissed && (
         <div className="completion-backdrop">
